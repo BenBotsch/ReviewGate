@@ -1,6 +1,7 @@
 import asyncio
 import json
 import shutil
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -9,9 +10,16 @@ import pytest
 from fastapi.testclient import TestClient
 
 from reviewgate.api import create_app
+from reviewgate.cli import main as cli
 from reviewgate.evaluate import score
 from reviewgate.profile import Profile, new_numbers
-from reviewgate.service import NotWaitingError, open_reviews
+from reviewgate.service import (
+    EmptyTextError,
+    NotWaitingError,
+    RuleViolationError,
+    open_reviews,
+)
+from reviewgate.store import DocumentStore, digest
 
 EXAMPLES = Path(__file__).parents[1] / "examples"
 GOOD = (
@@ -207,3 +215,113 @@ def test_score_counts_false_alarms_and_misses() -> None:
     found = score(results, "agent")
     assert (found["hits"], found["false_alarms"], found["missed"]) == (1, 1, 1)
     assert found["clean_left_alone"] == 1
+
+
+@pytest.mark.parametrize("text", ["", "   "])
+def test_an_empty_wording_does_not_apply_the_proposal(data: Path, text: str) -> None:
+    before = documents(data)
+    run(data, Scripted(submit()), start())
+    with pytest.raises(EmptyTextError):
+        run(data, Scripted(), lambda r: r.decide("r1", True, text))
+    assert documents(data) == before
+    assert run(data, Scripted(), lambda r: r.get("r1"))["status"] == "awaiting_approval"
+
+
+def test_a_wording_that_breaks_a_rule_needs_force(data: Path) -> None:
+    before = documents(data)
+    run(data, Scripted(submit()), start())
+    with pytest.raises(RuleViolationError, match="R1"):
+        run(data, Scripted(), lambda r: r.decide("r1", True, "It shall warn fast."))
+    assert documents(data) == before
+    review = run(data, Scripted(), lambda r: r.decide("r1", True, "It shall warn fast.", True))
+    assert review["status"] == "applied"
+    assert review["open_problems"] == ["R1 No vague words"]
+    assert documents(data)["REQ-002"] == "It shall warn fast."
+
+
+def test_api_refuses_an_unusable_wording(data: Path) -> None:
+    with TestClient(create_app(data, Scripted(submit()))) as client:
+        review = client.post("/reviews", json={"document_id": "REQ-002"}).json()
+        url = f"/reviews/{review['review_id']}/decision"
+        assert client.post(url, json={"approve": True, "text": ""}).status_code == 422
+        body = {"approve": True, "text": "It shall warn fast."}
+        assert client.post(url, json=body).status_code == 422
+        assert client.post(url, json=body | {"force": True}).json()["status"] == "applied"
+
+
+def test_parallel_approvals_keep_both_changes(data: Path) -> None:
+    original = (data / "documents.json").read_text(encoding="utf-8")
+
+    async def steps(reviews: Any) -> None:
+        for number in range(10):
+            (data / "documents.json").write_text(original, encoding="utf-8")
+            first, second = f"a{number}", f"b{number}"
+            await reviews.start("REQ-002", first)
+            await reviews.start("REQ-004", second)
+            one, two = f"One shall be {number}.", f"Two shall be {number}."
+            results = await asyncio.gather(
+                reviews.decide(first, True, one), reviews.decide(second, True, two)
+            )
+            assert [r["status"] for r in results] == ["applied", "applied"]
+            assert documents(data)["REQ-002"] == one
+            assert documents(data)["REQ-004"] == two
+
+    run(data, Scripted(*[submit("The cluster shall warn within 2 s.")] * 20), steps)
+
+
+def test_parallel_writes_to_the_store_lose_nothing(data: Path) -> None:
+    store = DocumentStore(data)
+    before = store.all()
+
+    def write(document_id: str) -> None:
+        store.replace(document_id, f"new {document_id}", digest(before[document_id]), document_id)
+
+    with ThreadPoolExecutor(len(before)) as pool:
+        list(pool.map(write, before))
+    assert store.all() == {document_id: f"new {document_id}" for document_id in before}
+    assert len(store.audit()) == len(before)
+
+
+def test_one_review_takes_only_one_decision(data: Path) -> None:
+    async def steps(reviews: Any) -> list[Any]:
+        await reviews.start("REQ-002", "r1")
+        return await asyncio.gather(
+            reviews.decide("r1", True), reviews.decide("r1", False), return_exceptions=True
+        )
+
+    first, second = run(data, Scripted(submit()), steps)
+    assert first["status"] == "applied"
+    assert isinstance(second, NotWaitingError)
+
+
+def test_init_keeps_changed_documents_unless_forced(tmp_path: Path) -> None:
+    arguments = ["--data", str(tmp_path), "init", str(EXAMPLES / "requirements")]
+    cli(arguments)
+    (tmp_path / "documents.json").write_text('{"REQ-002": "changed"}', encoding="utf-8")
+    with pytest.raises(SystemExit, match="--force"):
+        cli(arguments)
+    assert documents(tmp_path) == {"REQ-002": "changed"}
+    cli([*arguments, "--force"])
+    assert documents(tmp_path)["REQ-002"] != "changed"
+
+
+def test_technical_terms_are_not_vague_words() -> None:
+    profile = Profile.load(EXAMPLES / "requirements")
+    text = "The high-voltage relay shall open when the High Beam is on."
+    assert profile.lint(text) == []
+    assert profile.lint("The high beam shall be high.")[0]["evidence"] == "high"
+
+
+@pytest.mark.parametrize(
+    ("revised", "known", "new"),
+    [
+        ("within 2.0 s", "within 2 s", []),
+        ("within 2 seconds", "within 2 s", []),
+        ("costs 1,840 EUR", "costs 1840 EUR", []),
+        ("costs 1,000 EUR", "1 offer, 000", ["1,000"]),
+        ("within 2 ms", "within 2 s", ["2 ms"]),
+        ("within 2 s", "2 doors", ["2 s"]),
+    ],
+)
+def test_numbers_are_compared_by_value_and_unit(revised: str, known: str, new: list[str]) -> None:
+    assert new_numbers(revised, [known]) == new

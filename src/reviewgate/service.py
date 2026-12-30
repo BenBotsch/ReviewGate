@@ -1,11 +1,13 @@
 """Start, resume and decide reviews. The CLI and the API both use this."""
 
+import asyncio
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
+from filelock import AsyncFileLock
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.types import Command
@@ -35,6 +37,14 @@ class NotWaitingError(RuntimeError):
     """The review does not wait for a decision."""
 
 
+class EmptyTextError(ValueError):
+    """The reviewer's own wording is empty."""
+
+
+class RuleViolationError(ValueError):
+    """The reviewer's own wording breaks a rule that code checks."""
+
+
 def _config(review_id: str) -> RunnableConfig:
     return {"configurable": {"thread_id": review_id}}
 
@@ -42,9 +52,11 @@ def _config(review_id: str) -> RunnableConfig:
 class Reviews:
     """The reviews of one data directory."""
 
-    def __init__(self, graph: ReviewGraph, store: DocumentStore) -> None:
+    def __init__(self, graph: ReviewGraph, store: DocumentStore, profile: Profile) -> None:
         self.graph = graph
         self.store = store
+        self.profile = profile
+        self._deciding = asyncio.Lock()
 
     async def start(self, document_id: str, review_id: str | None = None) -> dict[str, Any]:
         """Review a document until it needs a person or is finished."""
@@ -62,15 +74,48 @@ class Reviews:
         return await self.get(review_id)
 
     async def decide(
-        self, review_id: str, approve: bool, text: str | None = None
+        self, review_id: str, approve: bool, text: str | None = None, force: bool = False
     ) -> dict[str, Any]:
-        """Approve, edit or reject a proposed change."""
-        if (await self.get(review_id))["status"] != "awaiting_approval":
-            raise NotWaitingError(review_id)
-        await self.graph.ainvoke(
-            Command(resume={"approve": approve, "text": text}), _config(review_id)
-        )
-        return await self.get(review_id)
+        """Approve, edit or reject a proposed change.
+
+        Args:
+            review_id: Review that waits for a decision.
+            approve: Whether to write a change.
+            text: The reviewer's own wording instead of the proposal.
+            force: Apply ``text`` although it breaks a code rule.
+
+        Raises:
+            NotWaitingError: The review does not wait for a decision.
+            EmptyTextError: ``text`` holds nothing but blanks.
+            RuleViolationError: ``text`` breaks a code rule and ``force`` is not set.
+        """
+        # One decision at a time, so that two answers cannot both find the review waiting.
+        # The asyncio lock covers this process and the file lock covers other processes.
+        lock_path = self.store.path.with_name("decide.lock")
+        async with self._deciding, AsyncFileLock(lock_path):
+            if (await self.get(review_id))["status"] != "awaiting_approval":
+                raise NotWaitingError(review_id)
+            if not approve:
+                text = None
+            elif text is not None:
+                text = self._checked(text, force)
+            await self.graph.ainvoke(
+                Command(resume={"approve": approve, "text": text}), _config(review_id)
+            )
+            return await self.get(review_id)
+
+    def _checked(self, text: str, force: bool) -> str:
+        """Return the reviewer's wording if it may be written."""
+        text = text.strip()
+        if not text:
+            raise EmptyTextError("the text is empty")
+        broken = self.profile.lint(text)
+        if broken and not force:
+            problems = "; ".join(
+                f"{f['rule']} {f['reason']} {f['evidence']}".strip() for f in broken
+            )
+            raise RuleViolationError(f"the text breaks: {problems}")
+        return text
 
     async def get(self, review_id: str) -> dict[str, Any]:
         """Return the saved state of a review."""
@@ -86,4 +131,4 @@ async def open_reviews(directory: Path, model: ChatModel) -> AsyncIterator[Revie
     profile = Profile.load(directory)
     store = DocumentStore(directory)
     async with AsyncSqliteSaver.from_conn_string(str(directory / "checkpoints.sqlite")) as saver:
-        yield Reviews(build_graph(profile, store, model, saver), store)
+        yield Reviews(build_graph(profile, store, model, saver), store, profile)

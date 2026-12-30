@@ -10,7 +10,14 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from reviewgate.model import ChatModel
-from reviewgate.service import NotWaitingError, Reviews, UnknownReviewError, open_reviews
+from reviewgate.service import (
+    EmptyTextError,
+    NotWaitingError,
+    Reviews,
+    RuleViolationError,
+    UnknownReviewError,
+    open_reviews,
+)
 from reviewgate.store import UnknownDocumentError
 
 
@@ -25,6 +32,7 @@ class Decision(BaseModel):
 
     approve: bool
     text: str | None = None
+    force: bool = False
 
 
 def create_app(directory: Path, model: ChatModel) -> FastAPI:
@@ -48,6 +56,11 @@ def create_app(directory: Path, model: ChatModel) -> FastAPI:
     async def conflict(_: Request, error: Exception) -> JSONResponse:
         return JSONResponse({"detail": f"not waiting for a decision: {error}"}, status_code=409)
 
+    async def unusable(_: Request, error: Exception) -> JSONResponse:
+        return JSONResponse({"detail": str(error)}, status_code=422)
+
+    app.add_exception_handler(EmptyTextError, unusable)
+    app.add_exception_handler(RuleViolationError, unusable)
     app.add_exception_handler(UnknownDocumentError, not_found)
     app.add_exception_handler(UnknownReviewError, not_found)
     app.add_exception_handler(NotWaitingError, conflict)
@@ -62,6 +75,6 @@ def create_app(directory: Path, model: ChatModel) -> FastAPI:
 
     @app.post("/reviews/{review_id}/decision")
     async def decide(review_id: str, body: Decision) -> dict[str, Any]:
-        return await reviews().decide(review_id, body.approve, body.text)
+        return await reviews().decide(review_id, body.approve, body.text, body.force)
 
     return app

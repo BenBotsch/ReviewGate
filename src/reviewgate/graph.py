@@ -206,7 +206,15 @@ def build_graph(  # noqa: PLR0915  nodes and edges read best in one place
         )
         if not answer["approve"]:
             return {"status": "rejected"}
-        return {"revised": answer.get("text") or state["revised"], "status": "applied"}
+        text = answer.get("text")
+        if text is None:
+            return {"status": "applied"}
+        return {
+            "status": "applied",
+            "revised": text,
+            "assumptions": new_numbers(text, state["seen"]),
+            "open_problems": [f"{f['rule']} {f['reason']}" for f in profile.lint(text)],
+        }
 
     def after_approval(state: ReviewState) -> str:
         return "apply" if state["status"] == "applied" else END

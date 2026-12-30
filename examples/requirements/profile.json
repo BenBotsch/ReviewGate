@@ -7,7 +7,17 @@
       "title": "No vague words",
       "description": "Words like fast, low, quickly or appropriate cannot be tested.",
       "pattern": "\\b(fast|quick|quickly|slow|low|high|appropriate|adequate|sufficient|user-friendly|easy|soon|etc|as needed|if necessary)\\b",
-      "must_match": false
+      "must_match": false,
+      "exceptions": [
+        "high beam",
+        "high beams",
+        "low beam",
+        "low beams",
+        "high voltage",
+        "high-voltage",
+        "low voltage",
+        "low-voltage"
+      ]
     },
     {
       "id": "R2",

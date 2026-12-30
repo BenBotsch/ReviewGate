@@ -7,6 +7,8 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
+from filelock import FileLock
+
 WORD = re.compile(r"[a-z]{3,}")
 STOPWORDS = frozenset({"the", "shall", "and", "for", "when", "with", "system", "that", "than"})
 
@@ -30,15 +32,20 @@ def words(text: str) -> set[str]:
 
 
 class DocumentStore:
-    """Documents in ``documents.json`` with an append-only ``audit.jsonl`` next to it."""
+    """Documents in ``documents.json`` with an append-only ``audit.jsonl`` next to it.
+
+    Every access holds ``store.lock``, so the command line and the API can share a directory.
+    """
 
     def __init__(self, directory: Path) -> None:
         self.path = directory / "documents.json"
         self.audit_path = directory / "audit.jsonl"
+        self.lock = FileLock(directory / "store.lock")
 
     def all(self) -> dict[str, str]:
         """Return every document as id to text."""
-        documents: dict[str, str] = json.loads(self.path.read_text(encoding="utf-8"))
+        with self.lock:
+            documents: dict[str, str] = json.loads(self.path.read_text(encoding="utf-8"))
         return documents
 
     def get(self, document_id: str) -> str:
@@ -75,29 +82,31 @@ class DocumentStore:
         Raises:
             ConflictError: The document changed in the meantime.
         """
-        documents = self.all()
-        old = self.get(document_id)
-        if old != text:
-            if digest(old) != expected:
-                raise ConflictError(document_id)
-            documents[document_id] = text
-            temporary = self.path.with_suffix(".tmp")
-            temporary.write_text(json.dumps(documents, indent=2) + "\n", encoding="utf-8")
-            os.replace(temporary, self.path)
-        if not any(entry["review_id"] == review_id for entry in self.audit()):
-            entry = {
-                "time": datetime.now(UTC).isoformat(),
-                "review_id": review_id,
-                "document_id": document_id,
-                "old_sha256": expected,
-                "new_sha256": digest(text),
-            }
-            with self.audit_path.open("a", encoding="utf-8") as log:
-                log.write(json.dumps(entry) + "\n")
+        with self.lock:
+            documents = self.all()
+            old = self.get(document_id)
+            if old != text:
+                if digest(old) != expected:
+                    raise ConflictError(document_id)
+                documents[document_id] = text
+                temporary = self.path.with_suffix(".tmp")
+                temporary.write_text(json.dumps(documents, indent=2) + "\n", encoding="utf-8")
+                os.replace(temporary, self.path)
+            if not any(entry["review_id"] == review_id for entry in self.audit()):
+                entry = {
+                    "time": datetime.now(UTC).isoformat(),
+                    "review_id": review_id,
+                    "document_id": document_id,
+                    "old_sha256": expected,
+                    "new_sha256": digest(text),
+                }
+                with self.audit_path.open("a", encoding="utf-8") as log:
+                    log.write(json.dumps(entry) + "\n")
 
     def audit(self) -> list[dict[str, str]]:
         """Return all audit entries."""
-        if not self.audit_path.exists():
-            return []
-        lines = self.audit_path.read_text(encoding="utf-8").splitlines()
+        with self.lock:
+            if not self.audit_path.exists():
+                return []
+            lines = self.audit_path.read_text(encoding="utf-8").splitlines()
         return [json.loads(line) for line in lines]

@@ -27,11 +27,13 @@ flowchart LR
 - **The model cannot write.** Its tools only read. The write step belongs to the graph and runs
   after the approval.
 - **Invented numbers are shown.** A number in the proposal that is in no document the model has seen
-  is listed as an assumption.
+  is listed as an assumption, and so is a known number with a new unit.
 - **State is saved after every step** in SQLite. A review waits for its decision across restarts,
   and `resume` continues a failed one at the failed step.
 - **A changed document is not overwritten.** If it differs from what was reviewed, the review ends
-  as `conflict`.
+  as `conflict`. A file lock keeps two decisions at the same time from losing a change.
+- **Your own wording is checked too.** `approve --text` refuses an empty text, and a text that
+  breaks a code rule needs `--force`.
 
 ## Run it
 
@@ -45,9 +47,11 @@ uv run reviewgate review REQ-002               # prints the review id and the pr
 uv run reviewgate approve <review id>          # or: reject, approve --text "..."
 ```
 
+`init` does not overwrite existing documents unless you pass `--force`.
+
 `--trace` before the command prints OpenTelemetry spans. `uv run reviewgate serve` starts the async
 API on `127.0.0.1:8000` with `POST /reviews`, `GET /reviews/{id}` and
-`POST /reviews/{id}/decision`.
+`POST /reviews/{id}/decision`. The decision takes `approve`, `text` and `force`.
 
 ## Results
 
