@@ -1,0 +1,10 @@
+{
+  "REQ-001": "When the state of charge drops below 15 %, the instrument cluster shall show a battery warning within 2 s.",
+  "REQ-002": "The system shall warn quickly when the battery is low.",
+  "REQ-003": "When the driver selects reverse gear, the display shall show the rear camera image within 500 ms.",
+  "REQ-004": "The rear camera image should be shown in an appropriate size.",
+  "REQ-005": "The charging controller shall stop charging when the cell temperature exceeds 55 degrees Celsius.",
+  "REQ-006": "When the cell temperature exceeds 60 degrees Celsius, the charging controller shall stop charging.",
+  "REQ-007": "The door control unit shall lock all doors and shall fold the mirrors when the key is removed.",
+  "REQ-008": "The wiper control shall adjust the wiping interval."
+}

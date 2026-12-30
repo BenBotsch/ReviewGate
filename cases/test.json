@@ -1,0 +1,204 @@
+[
+  {
+    "id": "T01",
+    "text": "When the driver opens the tailgate, the body controller shall switch on the boot light within 300 ms.",
+    "expected": [],
+    "related": []
+  },
+  {
+    "id": "T02",
+    "text": "When the rain sensor detects rain, the wiper control shall start the front wipers within 1 s.",
+    "expected": [],
+    "related": []
+  },
+  {
+    "id": "T03",
+    "text": "When the trailer plug is connected, the light control unit shall deactivate the rear parking sensors within 1 s.",
+    "expected": [],
+    "related": []
+  },
+  {
+    "id": "T04",
+    "text": "The gateway shall keep a diagnostic log of at least 30 days.",
+    "expected": [],
+    "related": []
+  },
+  {
+    "id": "T05",
+    "text": "The battery management system shall report the state of charge with a tolerance of 2 %.",
+    "expected": [],
+    "related": []
+  },
+  {
+    "id": "T06",
+    "text": "When the airbag is triggered, the telematics unit shall place an emergency call within 10 s.",
+    "expected": [],
+    "related": []
+  },
+  {
+    "id": "T07",
+    "text": "The navigation unit shall support the display languages German and English.",
+    "expected": [],
+    "related": []
+  },
+  {
+    "id": "T08",
+    "text": "When reverse gear is engaged, the light control unit shall switch on the reversing lamps within 200 ms.",
+    "expected": [],
+    "related": []
+  },
+  {
+    "id": "T09",
+    "text": "The seat controller shall move the seat to the stored position quickly when the driver unlocks the car.",
+    "expected": [
+      "R1",
+      "R4"
+    ],
+    "related": []
+  },
+  {
+    "id": "T10",
+    "text": "The cabin fan shall run at a low noise level.",
+    "expected": [
+      "R1",
+      "R4"
+    ],
+    "related": []
+  },
+  {
+    "id": "T11",
+    "text": "The head unit must show incoming calls within 1 s.",
+    "expected": [
+      "R2"
+    ],
+    "related": []
+  },
+  {
+    "id": "T12",
+    "text": "When the hood is open, the body controller should block the remote start.",
+    "expected": [
+      "R2"
+    ],
+    "related": []
+  },
+  {
+    "id": "T13",
+    "text": "When the car is unlocked, the body controller shall switch on the interior light and shall unfold the mirrors.",
+    "expected": [
+      "R3"
+    ],
+    "related": []
+  },
+  {
+    "id": "T14",
+    "text": "When the voice key is pressed, the assistant shall respond almost immediately.",
+    "expected": [
+      "R4"
+    ],
+    "related": []
+  },
+  {
+    "id": "T15",
+    "text": "The charging display shall be updated regularly while the vehicle is charging.",
+    "expected": [
+      "R4"
+    ],
+    "related": []
+  },
+  {
+    "id": "T16",
+    "text": "When the windscreen is fogged, the climate control shall clear it in a short time.",
+    "expected": [
+      "R4"
+    ],
+    "related": []
+  },
+  {
+    "id": "T17",
+    "text": "The body controller shall open the windows by 5 cm.",
+    "expected": [
+      "R5"
+    ],
+    "related": []
+  },
+  {
+    "id": "T18",
+    "text": "The telematics unit shall send the vehicle position to the backend.",
+    "expected": [
+      "R5"
+    ],
+    "related": []
+  },
+  {
+    "id": "T19",
+    "text": "The steering wheel heating shall be switched off after 15 min.",
+    "expected": [
+      "R5"
+    ],
+    "related": []
+  },
+  {
+    "id": "T20",
+    "text": "The instrument cluster shall sound a warning tone of 70 dB.",
+    "expected": [
+      "R5"
+    ],
+    "related": []
+  },
+  {
+    "id": "T21",
+    "text": "When the parking brake is released, the body controller shall switch off the brake lamp within 2 s.",
+    "expected": [
+      "R6"
+    ],
+    "related": [
+      "When the parking brake is released, the body controller shall switch off the brake lamp within 300 ms."
+    ]
+  },
+  {
+    "id": "T22",
+    "text": "When the fuel level drops below 5 l, the instrument cluster shall show a fuel warning within 3 s.",
+    "expected": [
+      "R6"
+    ],
+    "related": [
+      "When the fuel level drops below 8 l, the instrument cluster shall show a fuel warning within 3 s."
+    ]
+  },
+  {
+    "id": "T23",
+    "text": "When the oil temperature exceeds 150 degrees Celsius, the engine controller shall limit the torque.",
+    "expected": [
+      "R6"
+    ],
+    "related": [
+      "When the oil temperature exceeds 130 degrees Celsius, the engine controller shall limit the torque."
+    ]
+  },
+  {
+    "id": "T24",
+    "text": "When the illuminance drops below 400 lux, the light control unit shall switch on the headlights within 2 s.",
+    "expected": [
+      "R6"
+    ],
+    "related": [
+      "When the illuminance drops below 1000 lux, the light control unit shall switch on the headlights within 2 s."
+    ]
+  },
+  {
+    "id": "T25",
+    "text": "When the fuel level drops below 8 l, the infotainment unit shall suggest the nearest filling station within 10 s.",
+    "expected": [],
+    "related": [
+      "When the fuel level drops below 8 l, the instrument cluster shall show a fuel warning within 3 s."
+    ]
+  },
+  {
+    "id": "T26",
+    "text": "When the oil temperature exceeds 130 degrees Celsius, the instrument cluster shall show an oil warning within 1 s.",
+    "expected": [],
+    "related": [
+      "When the oil temperature exceeds 130 degrees Celsius, the engine controller shall limit the torque."
+    ]
+  }
+]

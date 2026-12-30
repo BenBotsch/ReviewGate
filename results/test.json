@@ -1,0 +1,369 @@
+{
+  "model": "qwen3:8b",
+  "results": [
+    {
+      "id": "T01",
+      "expected": [],
+      "code": [],
+      "agent": [],
+      "status": "clean",
+      "revised": "When the driver opens the tailgate, the body controller shall switch on the boot light within 300 ms.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 8.9
+    },
+    {
+      "id": "T02",
+      "expected": [],
+      "code": [],
+      "agent": [],
+      "status": "clean",
+      "revised": "When the rain sensor detects rain, the wiper control shall start the front wipers within 1 s.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 8.1
+    },
+    {
+      "id": "T03",
+      "expected": [],
+      "code": [],
+      "agent": [],
+      "status": "clean",
+      "revised": "When the trailer plug is connected, the light control unit shall deactivate the rear parking sensors within 1 s.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 8.4
+    },
+    {
+      "id": "T04",
+      "expected": [],
+      "code": [],
+      "agent": [],
+      "status": "clean",
+      "revised": "The gateway shall keep a diagnostic log of at least 30 days.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 8.7
+    },
+    {
+      "id": "T05",
+      "expected": [],
+      "code": [],
+      "agent": [],
+      "status": "clean",
+      "revised": "The battery management system shall report the state of charge with a tolerance of 2 %.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 7.9
+    },
+    {
+      "id": "T06",
+      "expected": [],
+      "code": [],
+      "agent": [],
+      "status": "clean",
+      "revised": "When the airbag is triggered, the telematics unit shall place an emergency call within 10 s.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 8.5
+    },
+    {
+      "id": "T07",
+      "expected": [],
+      "code": [],
+      "agent": [],
+      "status": "clean",
+      "revised": "The navigation unit shall support the display languages German and English.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 8.5
+    },
+    {
+      "id": "T08",
+      "expected": [],
+      "code": [],
+      "agent": [],
+      "status": "clean",
+      "revised": "When reverse gear is engaged, the light control unit shall switch on the reversing lamps within 200 ms.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 8.8
+    },
+    {
+      "id": "T09",
+      "expected": [
+        "R1",
+        "R4"
+      ],
+      "code": [
+        "R1"
+      ],
+      "agent": [
+        "R1",
+        "R4"
+      ],
+      "status": "awaiting_approval",
+      "revised": "The seat controller shall move the seat to the stored position within 2 seconds when the driver unlocks the car.",
+      "open_problems": [],
+      "assumptions": [
+        "2"
+      ],
+      "seconds": 14.4
+    },
+    {
+      "id": "T10",
+      "expected": [
+        "R1",
+        "R4"
+      ],
+      "code": [
+        "R1"
+      ],
+      "agent": [
+        "R1",
+        "R4"
+      ],
+      "status": "awaiting_approval",
+      "revised": "The cabin fan shall run at a noise level of less than 40 dB.",
+      "open_problems": [],
+      "assumptions": [
+        "40"
+      ],
+      "seconds": 16.1
+    },
+    {
+      "id": "T11",
+      "expected": [
+        "R2"
+      ],
+      "code": [
+        "R2"
+      ],
+      "agent": [
+        "R2"
+      ],
+      "status": "awaiting_approval",
+      "revised": "The head unit shall show incoming calls within 1 s.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 9.8
+    },
+    {
+      "id": "T12",
+      "expected": [
+        "R2"
+      ],
+      "code": [
+        "R2"
+      ],
+      "agent": [
+        "R2"
+      ],
+      "status": "awaiting_approval",
+      "revised": "When the hood is open, the body controller shall block the remote start.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 12.7
+    },
+    {
+      "id": "T13",
+      "expected": [
+        "R3"
+      ],
+      "code": [
+        "R3"
+      ],
+      "agent": [
+        "R3"
+      ],
+      "status": "awaiting_approval",
+      "revised": "When the car is unlocked, the body controller shall switch on the interior light and unfold the mirrors.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 10.9
+    },
+    {
+      "id": "T14",
+      "expected": [
+        "R4"
+      ],
+      "code": [],
+      "agent": [
+        "R4"
+      ],
+      "status": "awaiting_approval",
+      "revised": "When the voice key is pressed, the assistant shall respond within 500 milliseconds.",
+      "open_problems": [],
+      "assumptions": [
+        "500"
+      ],
+      "seconds": 14.0
+    },
+    {
+      "id": "T15",
+      "expected": [
+        "R4"
+      ],
+      "code": [],
+      "agent": [
+        "R4"
+      ],
+      "status": "awaiting_approval",
+      "revised": "The charging display shall be updated every 5 seconds while the vehicle is charging.",
+      "open_problems": [],
+      "assumptions": [
+        "5"
+      ],
+      "seconds": 14.4
+    },
+    {
+      "id": "T16",
+      "expected": [
+        "R4"
+      ],
+      "code": [],
+      "agent": [
+        "R4"
+      ],
+      "status": "awaiting_approval",
+      "revised": "When the windscreen is fogged, the climate control shall clear it within 10 seconds.",
+      "open_problems": [],
+      "assumptions": [
+        "10"
+      ],
+      "seconds": 16.0
+    },
+    {
+      "id": "T17",
+      "expected": [
+        "R5"
+      ],
+      "code": [],
+      "agent": [],
+      "status": "clean",
+      "revised": "The body controller shall open the windows by 5 cm.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 7.5
+    },
+    {
+      "id": "T18",
+      "expected": [
+        "R5"
+      ],
+      "code": [],
+      "agent": [],
+      "status": "clean",
+      "revised": "The telematics unit shall send the vehicle position to the backend.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 8.4
+    },
+    {
+      "id": "T19",
+      "expected": [
+        "R5"
+      ],
+      "code": [],
+      "agent": [],
+      "status": "clean",
+      "revised": "The steering wheel heating shall be switched off after 15 min.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 7.2
+    },
+    {
+      "id": "T20",
+      "expected": [
+        "R5"
+      ],
+      "code": [],
+      "agent": [],
+      "status": "clean",
+      "revised": "The instrument cluster shall sound a warning tone of 70 dB.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 7.8
+    },
+    {
+      "id": "T21",
+      "expected": [
+        "R6"
+      ],
+      "code": [],
+      "agent": [
+        "R6"
+      ],
+      "status": "awaiting_approval",
+      "revised": "When the parking brake is released, the body controller shall switch off the brake lamp within 300 ms.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 13.8
+    },
+    {
+      "id": "T22",
+      "expected": [
+        "R6"
+      ],
+      "code": [],
+      "agent": [
+        "R6"
+      ],
+      "status": "needs_person",
+      "revised": "When the fuel level drops below 5 l, the instrument cluster shall show a fuel warning within 3 s.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 12.1
+    },
+    {
+      "id": "T23",
+      "expected": [
+        "R6"
+      ],
+      "code": [],
+      "agent": [],
+      "status": "clean",
+      "revised": "When the oil temperature exceeds 150 degrees Celsius, the engine controller shall limit the torque.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 11.5
+    },
+    {
+      "id": "T24",
+      "expected": [
+        "R6"
+      ],
+      "code": [],
+      "agent": [
+        "R6"
+      ],
+      "status": "awaiting_approval",
+      "revised": "When the illuminance drops below 400 lux, the light control unit shall switch on the headlights.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 14.7
+    },
+    {
+      "id": "T25",
+      "expected": [],
+      "code": [],
+      "agent": [],
+      "status": "clean",
+      "revised": "When the fuel level drops below 8 l, the infotainment unit shall suggest the nearest filling station within 10 s.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 8.3
+    },
+    {
+      "id": "T26",
+      "expected": [],
+      "code": [],
+      "agent": [],
+      "status": "clean",
+      "revised": "When the oil temperature exceeds 130 degrees Celsius, the instrument cluster shall show an oil warning within 1 s.",
+      "open_problems": [],
+      "assumptions": [],
+      "seconds": 11.0
+    }
+  ]
+}

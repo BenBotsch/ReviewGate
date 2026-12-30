@@ -1,0 +1,48 @@
+{
+  "name": "requirements",
+  "document_kind": "vehicle software requirement",
+  "rules": [
+    {
+      "id": "R1",
+      "title": "No vague words",
+      "description": "Words like fast, low, quickly or appropriate cannot be tested.",
+      "pattern": "\\b(fast|quick|quickly|slow|low|high|appropriate|adequate|sufficient|user-friendly|easy|soon|etc|as needed|if necessary)\\b",
+      "must_match": false
+    },
+    {
+      "id": "R2",
+      "title": "Use shall",
+      "description": "A requirement states an obligation with the word shall.",
+      "pattern": "\\bshall\\b",
+      "must_match": true
+    },
+    {
+      "id": "R3",
+      "title": "One obligation",
+      "description": "One requirement holds one obligation, so no and/or and no second shall.",
+      "pattern": "\\band/or\\b|\\bshall\\b.*\\bshall\\b|\\band shall\\b",
+      "must_match": false
+    },
+    {
+      "id": "R4",
+      "title": "Measurable",
+      "description": "Violated only if the text demands a speed, duration, frequency or level in words that no test can decide, such as 'without delay', 'regularly' or 'comfortable'. A number with a unit passes. A plain action or function without any such demand passes too.",
+      "pattern": null,
+      "must_match": false
+    },
+    {
+      "id": "R5",
+      "title": "Condition stated",
+      "description": "Violated only if the behaviour is clearly tied to a situation or event that the text does not name, so a tester cannot know when it happens. Permanent properties and capabilities pass. A named trigger such as 'when ...' or 'while ...' passes.",
+      "pattern": null,
+      "must_match": false
+    },
+    {
+      "id": "R6",
+      "title": "No contradiction",
+      "description": "Violated only if a related requirement sets a different value for the same component, signal and reaction. Another reaction or another component with the same trigger is no contradiction.",
+      "pattern": null,
+      "must_match": false
+    }
+  ]
+}

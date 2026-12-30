@@ -1,0 +1,27 @@
+{
+  "name": "procurement",
+  "document_kind": "supplier offer",
+  "rules": [
+    {
+      "id": "P1",
+      "title": "Price with currency",
+      "description": "Every offer names a price in EUR.",
+      "pattern": "\\bEUR\\b",
+      "must_match": true
+    },
+    {
+      "id": "P2",
+      "title": "Delivery time",
+      "description": "The delivery time is given in days or weeks.",
+      "pattern": "\\b\\d+\\s+(working\\s+)?(days?|weeks?)\\b",
+      "must_match": true
+    },
+    {
+      "id": "P3",
+      "title": "Payment term",
+      "description": "Payment is due no earlier than 30 days, as the purchasing policy OFF-POLICY says.",
+      "pattern": null,
+      "must_match": false
+    }
+  ]
+}
