@@ -28,6 +28,9 @@ dev = [
     "pytest-cov",
     "ruff",
 ]
+figures = [
+    "figurekit>=1.7",
+]
 
 [build-system]
 requires = ["hatchling"]
