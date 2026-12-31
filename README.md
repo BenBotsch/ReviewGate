@@ -28,6 +28,8 @@ flowchart LR
   after the approval.
 - **Invented numbers are shown.** A number in the proposal that is in no document the model has seen
   is listed as an assumption, and so is a known number with a new unit.
+- **Lost values are shown.** A value of the original that the proposal drops or changes is listed
+  under `removed`.
 - **State is saved after every step** in SQLite. A review waits for its decision across restarts,
   and `resume` continues a failed one at the failed step.
 - **A changed document is not overwritten.** If it differs from what was reviewed, the review ends

@@ -97,13 +97,13 @@ class Profile:
         return findings
 
 
-def _values(text: str) -> list[tuple[str, str, str]]:
-    """Return every number of a text as (as written, value, unit)."""
+def _values(text: str) -> list[tuple[re.Match[str], str, str]]:
+    """Return every number of a text as (match, value, unit)."""
     found = []
     for match in NUMBER.finditer(text):
         value = Decimal(match["number"].replace(",", "")).normalize()
         unit = UNITS.get((match["unit"] or "").lower(), "")
-        found.append((match["number"], format(value, "f"), unit))
+        found.append((match, format(value, "f"), unit))
     return found
 
 
@@ -117,9 +117,28 @@ def new_numbers(revised: str, known: list[str]) -> list[str]:
     numbers = {value for _, value, _ in seen}
     pairs = {(value, unit) for _, value, unit in seen}
     new = set()
-    for written, value, unit in _values(revised):
+    for match, value, unit in _values(revised):
+        written = match["number"]
         if value not in numbers:
             new.add(written)
         elif unit and (value, unit) not in pairs:
             new.add(f"{written} {unit}")
     return sorted(new)
+
+
+def removed_values(original: str, revised: str) -> list[str]:
+    """Return values of the original text that the revised text no longer states.
+
+    A value is a number with its unit. A changed value counts as removed, also when the new
+    one comes from a related document and is therefore no assumption.
+    """
+    kept = _values(revised)
+    numbers = {value for _, value, _ in kept}
+    pairs = {(value, unit) for _, value, unit in kept}
+    return sorted(
+        {
+            match[0]
+            for match, value, unit in _values(original)
+            if (value not in numbers if not unit else (value, unit) not in pairs)
+        }
+    )

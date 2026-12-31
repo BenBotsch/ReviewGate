@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from reviewgate.api import create_app
 from reviewgate.cli import main as cli
 from reviewgate.evaluate import score
-from reviewgate.profile import Profile, new_numbers
+from reviewgate.profile import Profile, new_numbers, removed_values
 from reviewgate.service import (
     EmptyTextError,
     NotWaitingError,
@@ -325,3 +325,28 @@ def test_technical_terms_are_not_vague_words() -> None:
 )
 def test_numbers_are_compared_by_value_and_unit(revised: str, known: str, new: list[str]) -> None:
     assert new_numbers(revised, [known]) == new
+
+
+@pytest.mark.parametrize(
+    ("original", "revised", "removed"),
+    [
+        ("warn within 2 s", "warn within 2.0 seconds", []),
+        ("warn within 2 s", "warn", ["2 s"]),
+        ("warn within 2 s", "warn within 300 ms", ["2 s"]),
+        ("warn within 2 s", "warn 2 times", ["2 s"]),
+        ("keep 10 profiles", "keep 10 s", []),
+        ("below 400 lux within 2 s", "below 400 lux", ["2 s"]),
+    ],
+)
+def test_lost_values_are_found(original: str, revised: str, removed: list[str]) -> None:
+    assert removed_values(original, revised) == removed
+
+
+def test_a_dropped_value_is_flagged_until_the_wording_keeps_it(data: Path) -> None:
+    changed = documents(data) | {"REQ-002": "The system shall warn quickly within 2 s."}
+    (data / "documents.json").write_text(json.dumps(changed), encoding="utf-8")
+    proposal = "When the charge drops, the system shall warn within 300 ms."
+    review = run(data, Scripted(submit(proposal)), start())
+    assert review["removed"] == ["2 s"]
+    own = "The system shall warn within 2 s."
+    assert run(data, Scripted(), lambda r: r.decide("r1", True, own))["removed"] == []

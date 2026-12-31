@@ -25,6 +25,7 @@ VISIBLE = (
     "revised",
     "findings",
     "assumptions",
+    "removed",
     "open_problems",
 )
 

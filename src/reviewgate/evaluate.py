@@ -62,6 +62,7 @@ async def run_case(case: dict[str, Any], profile_dir: Path, model: ChatModel) ->
         "revised": state.get("revised", ""),
         "open_problems": state.get("open_problems", []),
         "assumptions": state.get("assumptions", []),
+        "removed": state.get("removed", []),
         "seconds": round(time.perf_counter() - started, 1),
     }
 
@@ -89,6 +90,8 @@ def report(model: str, cases: str, results: list[dict[str, Any]]) -> str:
         f"{sum(bool(r['open_problems']) for r in proposals)}",
         f"- Proposals with a number the model made up (flagged to the reviewer): "
         f"{sum(bool(r['assumptions']) for r in proposals)}",
+        f"- Proposals that drop or change a value (flagged to the reviewer): "
+        f"{sum(bool(r['removed']) for r in proposals)}",
         f"- Reviews handed to a person without a proposal: "
         f"{sum(r['status'] == 'needs_person' for r in results)}",
         f"- Median seconds per review: {sorted(r['seconds'] for r in results)[len(results) // 2]}",

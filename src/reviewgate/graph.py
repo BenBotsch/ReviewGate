@@ -20,7 +20,7 @@ from langgraph.types import RetryPolicy, interrupt
 from opentelemetry import trace
 
 from reviewgate.model import ChatModel, Message
-from reviewgate.profile import Profile, new_numbers
+from reviewgate.profile import Profile, new_numbers, removed_values
 from reviewgate.store import ConflictError, DocumentStore, digest
 from reviewgate.tools import TOOLS, run_read_tool
 
@@ -43,6 +43,7 @@ class ReviewState(TypedDict, total=False):
     related: list[dict[str, str]]
     revised: str
     assumptions: list[str]
+    removed: list[str]
     open_problems: list[str]
     status: Literal[
         "running", "awaiting_approval", "clean", "needs_person", "applied", "rejected", "conflict"
@@ -117,7 +118,8 @@ def build_graph(  # noqa: PLR0915  nodes and edges read best in one place
                 )
         if not findings:
             clean: ReviewState = {"status": "clean", "revised": state["original"]}
-            return clean | {"findings": [], "assumptions": [], "open_problems": []}
+            empty: ReviewState = {"findings": [], "assumptions": [], "removed": []}
+            return clean | empty | {"open_problems": []}
         messages = _prompt(profile, state["original"], findings, state["related"])
         return {"findings": findings, "messages": messages}
 
@@ -163,6 +165,7 @@ def build_graph(  # noqa: PLR0915  nodes and edges read best in one place
             "status": "needs_person",
             "revised": state["original"],
             "assumptions": [],
+            "removed": [],
             "open_problems": [],
         }
 
@@ -186,6 +189,7 @@ def build_graph(  # noqa: PLR0915  nodes and edges read best in one place
             "status": "needs_person" if revised == original else "awaiting_approval",
             "revised": revised,
             "assumptions": new_numbers(revised, state["seen"]),
+            "removed": removed_values(original, revised),
             "open_problems": [f"{f['rule']} {f['reason']}" for f in left],
         }
 
@@ -201,6 +205,8 @@ def build_graph(  # noqa: PLR0915  nodes and edges read best in one place
                 "revised": state["revised"],
                 "findings": state["findings"],
                 "assumptions": state["assumptions"],
+                # A review saved by an earlier version has no such entry.
+                "removed": state.get("removed", []),
                 "open_problems": state["open_problems"],
             }
         )
@@ -213,6 +219,7 @@ def build_graph(  # noqa: PLR0915  nodes and edges read best in one place
             "status": "applied",
             "revised": text,
             "assumptions": new_numbers(text, state["seen"]),
+            "removed": removed_values(state["original"], text),
             "open_problems": [f"{f['rule']} {f['reason']}" for f in profile.lint(text)],
         }
 
