@@ -5,7 +5,7 @@
 **A LangGraph agent that reviews a document against rules, proposes a change and writes it only
 after a person approves.**
 
-[![CI](https://github.com/BenBotsch/ReviewGate/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/BenBotsch/ReviewGate/actions/workflows/ci.yml)
+[![CI](https://github.com/BenBotsch/ReviewGate/actions/workflows/checks.yml/badge.svg?branch=develop)](https://github.com/BenBotsch/ReviewGate/actions/workflows/checks.yml)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776ab?logo=python&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-agent-1c3c3c?logo=langchain&logoColor=white)
 ![FastAPI API](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)
